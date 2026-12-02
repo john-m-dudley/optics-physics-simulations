@@ -71,7 +71,7 @@
         <div class="row" style="margin-top:10px">
           <div class="swatch" id="sw1" style="width:52px; height:52px"></div>
           <div>
-            <div class="swlab">Perceived colour (CIE 1931)</div>
+            <div class="swlab">Perceived colour (CIE 1931, no swirl)</div>
             <div class="mono" id="hex"></div>
             <div class="mono" id="xyY"></div>
             <div class="mono" id="maxima"></div>
@@ -322,7 +322,7 @@ function drawFilmImage() {
 var NOTE_FILM = 'This panel simulates the appearance of a rectangular thin film viewed at angle of incidence θ, with the thickness profile shown on the left. ' +
                 'With the swirl animation set to 0, the thickness varies only with height and the fringes are horizontal. ' +
                 'The swirl animation simulates movement of the film, so that the thickness varies dynamically. ' +
-                'You can inspect the reflectance spectrum and the associated perceived colour at any point of the film by selecting its thickness with the slider on the right, where you can also choose the angle of incidence.';
+                'You can inspect the reflectance spectrum and the associated perceived colour at any point of the film (no swirl) by selecting its thickness with the slider on the right, where you can also choose the angle of incidence.';
 function setNote() {
   $('filmNote').innerHTML = NOTE_FILM;
 }
