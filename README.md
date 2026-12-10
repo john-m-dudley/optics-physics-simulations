@@ -10,8 +10,6 @@ Interactive optics simulations by John M. Dudley, developed with the help of Cla
 | Pinhole camera | [pinhole-camera](https://john-m-dudley.github.io/thin-film-simulator/pinhole-camera/) | Image of a candle formed by a pinhole camera, in geometrical optics. The hole diameter d (0.02–50 mm) and screen distance v (250–2000 mm) can be changed, for an object at u = 1000 mm. Each point of the ideal inverted image is spread uniformly over a disc of diameter b = d(1 + v/u). |
 | Additive colour mixing | [colour-mixing](https://john-m-dudley.github.io/thin-film-simulator/colour-mixing/) | Red, green and blue lamps of adjustable power project overlapping discs. The CIE 1931 chromaticity diagram shows the chromaticity of each overlap region, with the equations used to compute it. |
 
-Two earlier versions of the thin-film simulator are kept: [original.html](https://john-m-dudley.github.io/thin-film-simulator/original.html) (white light only) and [sources](https://john-m-dudley.github.io/thin-film-simulator/sources/) (white light or up to three lasers).
-
 ## Reflecting on Optics (PDF)
 
 | Title | File | Contents |
