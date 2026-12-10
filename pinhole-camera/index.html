@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinhole camera | Interactive optics</title>
+<style>
+:root{color-scheme:light;--ink:#172b3b;--muted:#526678;--accent:#176d80;--line:#dbe4e9;--paper:#fff;--bg:#f3f6f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1120px;margin:auto;padding:28px 20px 36px}header{margin-bottom:20px}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent)}h1{font-size:clamp(28px,4vw,44px);line-height:1.13;letter-spacing:-.04em;margin:6px 0 8px}h2{font-size:19px;margin:0 0 5px;letter-spacing:-.02em}p{margin:0 0 10px}.muted,small{color:var(--muted)}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:14px;box-shadow:0 2px 8px #18394a07}.controls{display:grid;grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);gap:24px}.diameter{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.big{font-size:32px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;margin:8px 0 2px}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}button,.upload{font:inherit;font-weight:600;color:var(--ink);background:white;border:1px solid #c7d6df;border-radius:8px;padding:7px 12px;cursor:pointer}button:hover,.upload:hover{background:#eaf3f5}button:focus-visible,input:focus-visible,.upload:focus-within{outline:3px solid #78bfcf;outline-offset:2px}button.primary{background:#176d80;color:white;border-color:#176d80}button[aria-pressed=true]{background:#e0f0f3;border-color:#176d80;color:#105365}.options{display:flex;flex-direction:column;gap:10px;justify-content:center}.options label{display:flex;gap:8px;align-items:flex-start}.options input{accent-color:var(--accent);margin-top:5px}.options small{display:block;font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px;border-top:1px solid var(--line);padding-top:15px}.metric{border-left:2px solid #c6dce1;padding-left:10px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.diagram{width:100%;height:auto;display:block;background:#f8fafb;border:1px solid #e6edf0;border-radius:10px;margin-top:12px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0 0}.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.images{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.imagehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}.imagehead strong{font-size:14px}.imagehead small{font-size:12px}canvas{width:100%;height:auto;display:block;border:1px solid #d6e0e5;border-radius:8px;background:#111b22;aspect-ratio:4/3}.imagefoot{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.upload{font-size:12px;padding:6px 10px;position:relative;display:inline-block}.upload input{position:absolute;width:1px;height:1px;opacity:0}.footnote{font-size:13px;color:var(--muted);margin:12px 0 0}.model{display:grid;grid-template-columns:1fr 1fr;gap:20px}.eq{font-family:Georgia,serif;font-size:18px;padding:8px 12px;background:#f2f6f7;border-radius:8px;margin:7px 0}.note{font-size:12px;color:var(--muted);margin-top:8px}#status{font-size:13px;color:var(--accent);font-weight:600}footer{color:var(--muted);font-size:12px;margin-top:15px}@media(max-width:680px){main{padding:18px 10px}.panel{padding:13px}.controls,.model{grid-template-columns:1fr;gap:14px}.metrics{grid-template-columns:1fr 1fr}.images{gap:8px}.imagehead{display:block}.imagehead small{display:block}.legend{gap:8px}.diagram{min-height:180px}.big{font-size:26px}}
+
+main{max-width:1800px;padding:14px 18px 12px}header{margin-bottom:10px}h1{font-size:clamp(26px,3vw,39px);margin:3px 0 4px}header p{margin:0}.workspace{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:14px;align-items:start}.leftcol,.rightcol{min-width:0;display:grid;gap:12px}.panel{margin:0;padding:13px;border-radius:12px}h2{font-size:18px}body{font-size:14px;line-height:1.38}.controls{grid-template-columns:minmax(0,1fr);gap:10px}.options{gap:4px}.options label{align-items:center}.options input{margin-top:0}.options small{display:inline;margin-left:6px}.actions{margin-top:8px;gap:5px}.actions button{padding:5px 9px;font-size:12px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;padding-top:9px;gap:7px}.metric strong{font-size:18px}.metric span{font-size:11px}.diagram{margin-top:7px}.legend{gap:9px;margin-top:7px;font-size:11px}.footnote{margin-top:7px;font-size:12px}.note{margin:6px 0 0;font-size:11px}.images{margin-top:8px;gap:10px}.imagehead{display:block;margin-bottom:4px}.imagehead small{display:block}.imagefoot{gap:4px;margin-top:5px}.model{gap:12px}.eq{margin:5px 0;font-size:17px;padding:6px 9px}.model p{margin-bottom:0}footer{margin-top:8px}.big{font-size:27px}
+@media (min-width:1000px) and (max-height:850px){main{padding-top:8px}header{margin-bottom:7px}.leftcol,.rightcol{gap:8px}.panel{padding:10px}.images canvas{max-height:31vh;object-fit:contain;background:#f8fafb}.diagram{max-height:43vh}.note{font-size:10px}footer{font-size:10px}}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}main{max-width:850px}.panel{padding:13px}.diagram{min-height:0}.model{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){main{padding:10px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric strong{font-size:15px}.model{grid-template-columns:1fr}.options small{display:block;margin-left:0}}
+@media (min-width:1000px) and (max-height:850px){h1{font-size:30px}header .eyebrow{font-size:10px}header p{font-size:12px}.panel{padding:9px}.controls{gap:6px}.diameter .big{font-size:23px}input[type=range]{margin:4px 0 0}.actions{margin-top:5px}.metrics{margin-top:7px;padding-top:6px}.diagram{max-height:37vh}.leftcol .panel:nth-child(2) p.muted{margin-bottom:4px}.legend{margin-top:5px}.footnote{margin-top:5px}.note{margin-top:4px}.images canvas{max-height:28vh}.imagefoot{margin-top:4px}.eq{padding:4px 8px}footer{margin-top:5px}} 
+#perspective{width:100%;height:auto;max-height:215px;display:block;background:#f8fafb;border:1px solid #e6edf0;border-radius:8px;margin:6px 0}.perspective-caption{font-size:11px;color:var(--muted);margin:3px 0 7px}.compact-model{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;align-items:center}.compact-model .eq{margin:0;font-size:15px;white-space:nowrap}.compact-model span{flex:1;min-width:100px}@media(min-width:1000px) and (max-height:850px){#perspective{max-height:20vh}.images canvas{max-height:24vh}main{padding-bottom:5px}.perspective-caption{font-size:10px;margin-bottom:4px}.compact-model .eq{font-size:14px}.compact-model{gap:7px}.rightcol .panel:nth-child(1) .note{margin-top:4px}}
+</style></head><body><main>
+<header><div class="eyebrow">Interactive optics · geometrical optics</div><h1>How does a pinhole camera work?</h1><p class="muted">Change the size of the hole to see how rays from different parts of an object overlap — and how this changes the image.</p></header>
+<div class="workspace"><div class="leftcol"><section class="panel"><div class="controls"><div><div class="diameter"><label for="aperture"><strong>Pinhole diameter</strong></label><output class="big" id="dval" for="aperture">10.0 mm</output></div><input id="aperture" type="range" min="0" max="1000" value="794" step="1" aria-label="Pinhole diameter, logarithmic scale"><div class="ends"><span>0.02 mm · tiny</span><span>Logarithmic scale</span><span>50 mm · large</span></div><div class="actions"><button data-d="40">Large hole</button><button data-d="2">Small hole</button><button data-d="0.5">Very small</button><button data-d="0.02">Tiny hole</button></div><div class="diameter" style="margin-top:12px"><label for="screen"><strong>Screen distance v</strong></label><output class="big" id="vval" for="screen">1000 mm</output></div><input id="screen" type="range" min="250" max="2000" value="1000" step="10" aria-label="Screen distance v"><div class="ends"><span>250 mm</span><span>Linear scale</span><span>2000 mm</span></div><p class="note">For a small pinhole, every screen position shows the image in focus.</p></div><div class="options"><label><input id="exposure" type="checkbox" checked><span><strong>Normalize image brightness</strong><small>Switch off to illustrate how a small hole admits less light (fixed exposure).</small></span></label></div></div><div class="metrics"><div class="metric"><span>Geometric blur diameter</span><strong id="gval">–</strong></div><div class="metric"><span>Relative light (10 mm = 1)</span><strong id="lval">–</strong></div><div class="metric"><span>Image magnification</span><strong id="mval">−1.00×</strong></div></div></section>
+<section class="panel"><h2>1. Follow the rays</h2><p class="muted">Only rays passing through the hole reach the screen. The circles show the blur spots viewed face-on.</p><svg class="diagram" id="diagram" viewBox="0 0 900 390" role="img" aria-label="Side view of a pinhole camera showing rays passing from three object points through an adjustable hole to the image screen"><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#6b7f8d"/></marker></defs><rect id="camBox" x="320" y="46" width="440" height="283" fill="#e6edf0" opacity=".55"/><path id="camEdge" d="M320 46H760V329H320" fill="none" stroke="#9babb4" stroke-width="1.5"/><path d="M53 187H800" stroke="#a8b7c0" stroke-dasharray="5 5"/><text x="100" y="23" text-anchor="middle" font-size="15" font-weight="650" fill="#172b3b">Object plane</text><text x="320" y="23" text-anchor="middle" font-size="15" font-weight="650" fill="#172b3b">Pinhole</text><text id="screenLabel" x="750" y="23" text-anchor="middle" font-size="14" font-weight="650" fill="#172b3b">Screen</text><path d="M100 54V320" stroke="#95a7b1" stroke-width="1.4"/><path id="screenLine" d="M760 48V328" stroke="#344e60" stroke-width="3"/><g id="rayGroup"></g><g id="wallGroup"></g><g id="pointGroup"></g><g id="spotGroup"></g><path id="distArrow" d="M100 352H320M320 352H760" stroke="#6b7f8d" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="210" y="373" text-anchor="middle" font-size="13" fill="#526678">Object distance u = 1000 mm</text><text id="vText" x="540" y="373" text-anchor="middle" font-size="13" fill="#526678">Screen distance v = 1000 mm</text><text x="830" y="23" text-anchor="middle" font-size="13" font-weight="650" fill="#172b3b">Blur and</text><text x="830" y="39" text-anchor="middle" font-size="13" font-weight="650" fill="#172b3b">overlap</text><rect x="767" y="46" width="126" height="283" rx="4" fill="none" stroke="#d5e0e5"/></svg><div class="legend"><span><i style="background:#ca4b48"></i>Upper point</span><span><i style="background:#168277"></i>Middle point</span><span><i style="background:#4165c7"></i>Lower point</span><span>Dashed rays: through centre of hole</span></div><p class="footnote" id="status" aria-live="off"></p><p class="note">Vertical scale enlarged for clarity; tiny openings and spots may be subpixel.</p></section>
+</div><div class="rightcol"><section class="panel"><h2>2. How does one point become a blur spot?</h2>
+<svg id="perspective" viewBox="0 0 470 208" role="img" aria-label="Computed three-dimensional orthographic view of straight rays from a point source through a circular aperture onto a parallel screen"><g id="perspectiveGeometry"></g><g font-family="system-ui,sans-serif" font-size="12" font-weight="650" fill="#172b3b"><text x="42" y="62" text-anchor="middle">Object</text><text x="42" y="76" text-anchor="middle">point</text><text x="142" y="14" text-anchor="middle">Circular aperture</text><text id="screenLabel3d" x="342" y="14" text-anchor="middle">Image screen</text><text x="423" y="106" text-anchor="middle">Circular</text><text x="423" y="120" text-anchor="middle">blur spot</text></g></svg>
+<p class="perspective-caption">The same rays pass through the hole and illuminate a larger disk on the parallel screen. The aperture and spot follow the slider. Transverse dimensions are exaggerated for clarity.</p>
+<div class="compact-model"><div class="eq">b = d(1 + v/u)</div><span>Here b = <output id="bfac">2.00</output>d. Collected light ∝ d².</span></div><p class="note">Geometrical optics only: thin circular aperture, planar object, no vignetting or diffraction.</p></section>
+<section class="panel"><h2>3. Look at the image</h2><p class="muted">The original stays sharp. The camera image is the sum, over all points of the circular aperture, of the sharp inverted images formed through each point.</p><div class="images"><div><div class="imagehead"><strong>Object</strong><small>Upright · original</small></div><canvas id="object" width="440" height="330" role="img" aria-label="Sharp upright illustration of a lit candle on a candlestick"></canvas></div><div><div class="imagehead"><strong>Camera image</strong> <span id="scaleNote" style="font-size:12px;color:var(--muted)">(scaled to fit window, 1:1)</span><small>Inverted · screen view</small></div><canvas id="image" width="440" height="330" role="img" aria-label="Inverted and blurred simulated camera image"></canvas><div class="imagefoot"><small id="exposureNote">Brightness normalized</small><small id="fieldNote">Screen field: 360 × 270 mm</small></div></div></div><p class="footnote" id="imageNote">A ray through the aperture point a reaches the screen displaced by (1 + v/u)a from the ray through the centre, whatever the object point. Each point of the ideal inverted image is therefore spread uniformly over a disc of diameter b. The sum over the aperture is computed exactly, not with a finite set of rays.</p></section></div></div><footer>Standalone demonstration · Runs locally in your browser.</footer></main>
+<script>
+'use strict';
+const W=440,H=330,N=W*H,U=1000,OBJ_W=360,MIN=.02,MAX=50,VMIN=250,VMAX=2000,VREF=1000;
+let V=1000;   // screen distance v in mm, set by the screen slider
+const $=id=>document.getElementById(id), object=$('object'), output=$('image'), oc=object.getContext('2d',{willReadFrequently:true}), out=output.getContext('2d');
+const slider=$('aperture'),vslider=$('screen'),exposure=$('exposure');
+// Empty margin (in pixels) on each side of a screen row, wide enough for the largest blur disc
+// (largest hole, closest screen)
+const MARGIN=Math.ceil(MAX*(1+U/VMIN)/2*W/OBJ_W)+2, CW=W+2*MARGIN+1;
+let cum, cached=null, cachedKey='',queued=false;
+const lin=Array.from({length:256},(_,i)=>{let x=i/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
+const srgb=Array.from({length:4097},(_,i)=>{let x=i/4096;return Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))});
+function rng(seed){return ()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};}
+// Object: a lit candle on a brass candlestick, in front of a patterned wall, on a wooden table.
+// Object field 360 x 270 mm on 440 x 330 pixels (1.22 pixels per mm): the candle is 25 mm wide.
+function candle(){const c=oc,r=rng(1826);c.clearRect(0,0,W,H);
+function poly(points,fill){c.beginPath();points.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fillStyle=fill;c.fill();}
+function ellipse(x,y,rx,ry,col){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill();}
+function hgrad(x0,x1,stops){let g=c.createLinearGradient(x0,0,x1,0);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g;}
+const fx=220, fy=82;                                   // centre of the flame
+// wall: striped paper with a small diamond motif
+c.fillStyle='#6e5a44';c.fillRect(0,0,W,272);
+for(let x=0;x<W;x+=24){c.fillStyle='#5d4a36';c.fillRect(x,0,12,272);}
+for(let y=12;y<272;y+=24)for(let x=6+((y-12)/24%2)*12;x<W;x+=24)poly([[x,y-4],[x+3,y],[x,y+4],[x-3,y]],'#8b7457');
+// table: dark wood with grain
+let wood=c.createLinearGradient(0,272,0,H);wood.addColorStop(0,'#7a5132');wood.addColorStop(1,'#3b2414');c.fillStyle=wood;c.fillRect(0,272,W,H-272);
+for(let i=0;i<60;i++){let y=276+r()*54;c.strokeStyle='rgba(30,16,8,.35)';c.lineWidth=.6+r();c.beginPath();c.moveTo(0,y);c.bezierCurveTo(150,y+(r()-.5)*6,300,y+(r()-.5)*6,W,y+(r()-.5)*4);c.stroke();}
+c.fillStyle='#a77a50';c.fillRect(0,271,W,2);
+// candlelight: the room darkens away from the flame
+let shade=c.createRadialGradient(fx,fy+40,10,fx,fy+40,330);shade.addColorStop(0,'rgba(0,0,0,0)');shade.addColorStop(.45,'rgba(5,3,2,.45)');shade.addColorStop(1,'rgba(5,3,2,.92)');c.fillStyle=shade;c.fillRect(0,0,W,H);
+// candlestick (brass): base, stem, drip tray
+const brass=['#4a3312','#b88a3e','#f3d68e','#9a6f2c','#3d290e'];
+ellipse(fx,300,62,11,'rgba(10,5,2,.55)');
+poly([[fx-60,298],[fx-52,286],[fx-20,280],[fx+20,280],[fx+52,286],[fx+60,298]],hgrad(fx-60,fx+60,brass));
+ellipse(fx,286,52,7,hgrad(fx-52,fx+52,brass));
+poly([[fx-9,284],[fx-6,262],[fx-11,256],[fx-6,250],[fx+6,250],[fx+11,256],[fx+6,262],[fx+9,284]],hgrad(fx-11,fx+11,brass));
+ellipse(fx,249,30,6,hgrad(fx-30,fx+30,brass));ellipse(fx,247,26,4,'#5a4018');
+// candle (ivory wax), with a drip and a lit top
+poly([[fx-15,247],[fx-15,120],[fx+15,120],[fx+15,247]],hgrad(fx-15,fx+15,['#b9a27c','#f4e8cf','#fff6e3','#e2d2b0','#a88f68']));
+poly([[fx+8,120],[fx+15,120],[fx+15,168],[fx+12,176],[fx+9,168],[fx+10,140]],'#f7ecd6');
+ellipse(fx,120,15,4,'#fff2d2');ellipse(fx,120,9,2.4,'#f2c98a');
+// wick
+c.strokeStyle='#1a1008';c.lineWidth=2;c.beginPath();c.moveTo(fx,120);c.quadraticCurveTo(fx+1,112,fx+3,106);c.stroke();
+// flame: outer glow, body, bright core, blue base
+let glow=c.createRadialGradient(fx,fy,4,fx,fy,80);glow.addColorStop(0,'rgba(255,210,140,.55)');glow.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=glow;c.fillRect(fx-80,fy-80,160,160);
+c.beginPath();c.moveTo(fx+1,44);c.bezierCurveTo(fx+13,70,fx+12,104,fx+1,112);c.bezierCurveTo(fx-11,104,fx-12,72,fx+1,44);c.fillStyle='#ffa83a';c.fill();
+c.beginPath();c.moveTo(fx+1,58);c.bezierCurveTo(fx+9,78,fx+8,100,fx+1,106);c.bezierCurveTo(fx-7,100,fx-8,80,fx+1,58);c.fillStyle='#ffe9a8';c.fill();
+c.beginPath();c.moveTo(fx+1,70);c.bezierCurveTo(fx+5,84,fx+5,96,fx+1,100);c.bezierCurveTo(fx-4,96,fx-4,86,fx+1,70);c.fillStyle='#ffffff';c.fill();
+ellipse(fx+1,108,5,4,'rgba(70,110,255,.75)');
+setSource();}
+// Ideal pinhole image (hole of zero size). A ray from object point x_o through the centre of the hole
+// reaches the screen at x_s = -(v/u) x_o. The screen field shown is the image of the object field
+// (360 x 270 mm), i.e. (v/u)360 x (v/u)270 mm, and both are drawn on 440 x 330 pixels, so object pixel (x, y) lands exactly on
+// screen pixel (W-1-x, H-1-y). For each screen row and colour we store the cumulative sum of the
+// ideal image along the row (zero outside the field); blurImage() uses it to sum over the aperture.
+function setSource(){
+  const pix=oc.getImageData(0,0,W,H).data;
+  cum=new Float64Array(3*H*CW);
+  for(let ys=0; ys<H; ys++){                    // screen row
+    const yo=H-1-ys;                              // object row imaged onto it
+    for(let c=0; c<3; c++){
+      const base=(c*H+ys)*CW+MARGIN;
+      let total=0;
+      for(let n=-MARGIN; n<=W+MARGIN; n++){       // cum at n = sum of ideal-image pixels 0 ... n-1
+        cum[base+n]=total;
+        if(n>=0 && n<W){
+          const xo=W-1-n;                         // object column imaged onto screen column n
+          total+=lin[pix[(yo*W+xo)*4+c]];         // linear intensity
+        }
+      }
+    }
+  }
+  cachedKey='';
+  schedule();
+}
+function diameter(){return MIN*(MAX/MIN)**(Number(slider.value)/1000);}
+function setDiameter(d){slider.value=Math.round(1000*Math.log(d/MIN)/Math.log(MAX/MIN));schedule();}
+function fmt(x){return x>=10?x.toFixed(1):x>=1?x.toFixed(2):x>=.1?x.toFixed(3):x.toPrecision(2);}
+function fmtLight(x){return x>=.01?Number(x.toPrecision(3)).toString():x.toExponential(2);}
+const ns='http://www.w3.org/2000/svg';function svg(tag,attrs,parent){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
+function drawDiagram(d){const r=$('rayGroup'),w=$('wallGroup'),p=$('pointGroup'),s=$('spotGroup');for(let g of [r,w,p,s])g.replaceChildren();let cy=187,scale=0.75,hs=0.22,xo=100,xa=xo+U*hs,xs=xa+V*hs;  // vertical and horizontal scales (px/mm)
+$('camBox').setAttribute('width',xs-xa);$('camEdge').setAttribute('d',`M${xa} 46H${xs}V329H${xa}`);$('screenLine').setAttribute('d',`M${xs} 48V328`);$('screenLabel').setAttribute('x',Math.max(xs-10,392));
+$('distArrow').setAttribute('d',`M${xo} 352H${xa}M${xa} 352H${xs}`);$('vText').setAttribute('x',Math.max((xa+xs)/2,408));$('vText').textContent=`Screen distance v = ${V} mm`;
+let half=d/2*scale;let pts=[{y:52,col:'#ca4b48'},{y:0,col:'#168277'},{y:-52,col:'#4165c7'}];for(let [i,pt] of pts.entries()){let yo=cy-pt.y*scale,yi=cy+pt.y*V/U*scale,bh=d*(1+V/U)*scale/2;
+svg('polygon',{points:`${xo},${yo} ${xa},${cy-half} ${xs},${yi-(1+V/U)*half} ${xs},${yi+(1+V/U)*half} ${xa},${cy+half}`,fill:pt.col,opacity:.08},r);
+for(let f of [-1,-.5,0,.5,1]){let ya=cy+half*f,ys=yi+(1+V/U)*half*f;svg('polyline',{points:`${xo},${yo} ${xa},${ya} ${xs},${ys}`,fill:'none',stroke:pt.col,'stroke-width':f===0?1.4:1.1,'stroke-opacity':f===0?.85:.62,'stroke-dasharray':f===0?'5 4':'none'},r);}
+svg('circle',{cx:xo,cy:yo,r:5,fill:pt.col,stroke:'white','stroke-width':1},p);svg('circle',{cx:xs,cy:yi,r:3.6,fill:pt.col,stroke:'white','stroke-width':.7},p);
+svg('circle',{cx:830,cy:yi,r:bh,fill:pt.col,'fill-opacity':.38,stroke:pt.col,'stroke-width':Math.min(1.3,bh*.25)},s);
+}
+for(let [a,b] of [[46,cy-half],[cy+half,329]]){svg('rect',{x:xa-5,y:a,width:10,height:Math.max(0,b-a),fill:'#344e60'},w);}
+let overlap=d*(1+V/U)>52*V/U; $('status').textContent=overlap?'The blur spots overlap: light from different object points reaches the same screen region.':'The three blur spots are distinct. A smaller hole gives a more localized image.';}
+
+function drawPerspective(d){
+  const g=$('perspectiveGeometry');g.replaceChildren();
+  const elevation=Math.PI*10/180, ce=Math.cos(elevation), se=Math.sin(elevation), c=Math.sqrt(3)/2;
+  const P=(x,y,z)=>{let X=(x+U)*.1/c,Y=0.85*y,Z=0.85*z;return [42+c*X+.5*Y,94+se*(.5*X-c*Y)-ce*Z];};
+  const pt=a=>a.map(v=>v.toFixed(5)).join(',');
+  const path=(a,close=false)=>'M'+a.map(pt).join('L')+(close?'Z':'');
+  const ring=(x,r)=>Array.from({length:96},(_,i)=>{let t=2*Math.PI*i/96;return P(x,r*Math.cos(t),r*Math.sin(t));});
+  const plane=x=>[P(x,-80,-80),P(x,80,-80),P(x,80,80),P(x,-80,80)];
+  $('screenLabel3d').setAttribute('x',Math.max(P(V,0,0)[0],240));
+  const source=P(-U,0,0), r=d/2, M=1+V/U;
+  const col='#176d80';
+  svg('path',{d:path(plane(V),true),fill:'#e5eff2',stroke:'#78939f','stroke-width':1.4},g);
+  svg('path',{d:path(ring(V,M*r),true),fill:'#67aab7','fill-opacity':.47,stroke:col,'stroke-width':Math.min(1.5,r*.6)},g);
+  svg('path',{d:path([source,P(V,0,0)]),stroke:'#9baeb7','stroke-width':.85,'stroke-dasharray':'4 4',fill:'none'},g);
+  const rays=[];
+  for(let i=0;i<16;i++){let t=2*Math.PI*i/16;rays.push([r*Math.cos(t),r*Math.sin(t)]);}
+  for(let i=0;i<6;i++){let t=2*Math.PI*i/6;rays.push([r*.48*Math.cos(t),r*.48*Math.sin(t)]);}
+  rays.push([0,0]);
+  function ray(a,b,opacity){svg('path',{d:path([a,b]),fill:'none',stroke:col,'stroke-opacity':opacity,'stroke-width':.9},g);}
+  for(const [y,z] of rays)ray(source,P(0,y,z),.58);
+  svg('path',{d:path(plane(0),true)+path(ring(0,r),true),fill:'#c2d3db','fill-opacity':.90,'fill-rule':'evenodd',stroke:'#78939f','stroke-width':1.4},g);
+  for(const [y,z] of rays)ray(P(0,y,z),P(V,M*y,M*z),.64);
+  svg('path',{d:path(ring(0,r),true),fill:'none',stroke:'#344e60','stroke-width':Math.min(1.2,r*.6)},g);
+  svg('circle',{cx:source[0],cy:source[1],r:3.7,fill:col,stroke:'white','stroke-width':.8},g);
+  const edge=P(V,M*r,0);svg('path',{d:path([[397,113],[389,113],edge]),fill:'none',stroke:'#78939f','stroke-width':.8},g);
+}
+
+// Camera image for a hole of diameter d. A ray from object point x_o through the aperture point a
+// (transverse positions, algebraic, measured from the axis) reaches the screen at
+//     x_s = -(v/u) x_o + (1 + v/u) a .
+// The first term is the ideal pinhole image; the second is a displacement that is the same for every
+// object point. The camera image is therefore the sum, over all points a of the aperture, of copies of
+// the ideal image displaced by (1 + v/u) a: each point of the ideal image is spread uniformly over a
+// disc of radius R = (1 + v/u) d/2 on the screen.
+// The disc is cut into horizontal strips one pixel high. Within a strip the sum over aperture points is
+// a uniform horizontal smear of one row of the ideal image, integrated exactly with the cumulative sums.
+function chordIntegral(e,R){            // integral of the chord length 2 sqrt(R^2 - eta^2) from 0 to eta = e
+  return e*Math.sqrt(Math.max(0,R*R-e*e))+R*R*Math.asin(Math.max(-1,Math.min(1,e/R)));
+}
+function blurImage(d){
+  const FIELD=OBJ_W*V/U, PPM=W/FIELD;    // width of the screen field shown (mm), and pixels per mm on the screen
+  const R=(1+V/U)*d/2*PPM;               // blur-disc radius on the screen, in pixels
+  const img=new Float64Array(3*N);       // colour c of screen pixel (x, y) is img[c*N + y*W + x]
+  const smear=new Float64Array(W);       // one row of the ideal image smeared through one strip
+  const norm=1/(Math.PI*R*R);            // the light of each point is shared over the disc area
+  const K=Math.max(0,Math.ceil(R-0.5));  // strips k = -K ... K; strip k covers k-0.5 < eta < k+0.5
+  for(let k=0; k<=K; k++){               // strips k and -k have the same width: treat them together
+    const lo=Math.max(k-0.5,-R), hi=Math.min(k+0.5,R);
+    const area=chordIntegral(hi,R)-chordIntegral(lo,R);   // area of the disc inside strip k
+    const w=area/2;                      // smear of the same area: half-width w, height one pixel
+    // smear over [x+0.5-w, x+0.5+w] for pixel x: cumulative sum interpolated at the two ends
+    const ta=0.5-w, na=Math.floor(ta), fa=ta-na;
+    const tb=0.5+w, nb=Math.floor(tb), fb=tb-nb;
+    for(let c=0; c<3; c++){
+      for(let ys=0; ys<H; ys++){         // row of the ideal image
+        const y1=ys-k, y2=ys+k;          // screen rows it reaches through strips +k and -k
+        const in1=(y1>=0), in2=(k>0 && y2<H);   // rows outside the field are not computed
+        if(!in1 && !in2) continue;
+        const base=(c*H+ys)*CW+MARGIN;
+        for(let x=0; x<W; x++){
+          const Sb=(1-fb)*cum[base+x+nb]+fb*cum[base+x+nb+1];
+          const Sa=(1-fa)*cum[base+x+na]+fa*cum[base+x+na+1];
+          smear[x]=norm*(Sb-Sa);
+        }
+        if(in1){ const o=c*N+y1*W; for(let x=0; x<W; x++) img[o+x]+=smear[x]; }
+        if(in2){ const o=c*N+y2*W; for(let x=0; x<W; x++) img[o+x]+=smear[x]; }
+      }
+    }
+  }
+  return img;
+}
+
+function render(){
+  queued=false; if(!cum) return;
+  V=Number(vslider.value);
+  let d=diameter(), geo=d*(1+V/U), light=(d/10)**2;
+  $('dval').textContent=fmt(d)+' mm'; $('gval').textContent=fmt(geo)+' mm'; $('lval').textContent=fmtLight(light);
+  $('vval').textContent=V+' mm'; $('mval').textContent='−'+(V/U).toFixed(2)+'×'; $('bfac').textContent=(1+V/U).toFixed(2);
+  $('fieldNote').textContent='Screen field: '+Math.round(OBJ_W*V/U)+' × '+Math.round(OBJ_W*0.75*V/U)+' mm';
+  $('scaleNote').textContent='(scaled to fit window, '+(V<=U?Number((U/V).toFixed(2))+':1':'1:'+Number((V/U).toFixed(2)))+')';
+  drawDiagram(d); drawPerspective(d);
+  let key=slider.value+'/'+vslider.value;
+  if(key!==cachedKey){ cached=blurImage(d); cachedKey=key; }
+  let gain=exposure.checked?1:light*(VREF/V)**2, im=out.createImageData(W,H);
+  for(let i=0,j=0;i<N;i++,j+=4){
+    im.data[j]=srgb[Math.max(0,Math.min(4096,Math.round(cached[i]*gain*4096)))];
+    im.data[j+1]=srgb[Math.max(0,Math.min(4096,Math.round(cached[N+i]*gain*4096)))];
+    im.data[j+2]=srgb[Math.max(0,Math.min(4096,Math.round(cached[2*N+i]*gain*4096)))];
+    im.data[j+3]=255;
+  }
+  out.putImageData(im,0,0);
+  $('exposureNote').textContent=exposure.checked?'Brightness normalized':'Fixed exposure';
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(render);}}
+slider.addEventListener('input',schedule);for(let b of document.querySelectorAll('[data-d]'))b.addEventListener('click',()=>setDiameter(Number(b.dataset.d)));exposure.addEventListener('change',schedule);vslider.addEventListener('input',schedule);
+setDiameter(10);candle();
+</script></body></html>
