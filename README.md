@@ -7,7 +7,7 @@ Interactive optics simulations by John M. Dudley, developed with the help of Cla
 | Simulation | Open in browser | What it shows |
 |---|---|---|
 | Thin-film interference | [thin-film-simulator](https://john-m-dudley.github.io/optics-physics-simulations/thin-film-simulator/) | Colours reflected by a soap film whose thickness varies across the film, for white light (6500 K blackbody) or up to ten narrow laser lines. The reflectance includes all multiple reflections, the Fresnel coefficients and the average over polarisation; colours follow from the CIE 1931 colour-matching functions. |
-| Pinhole camera | [pinhole-camera](https://john-m-dudley.github.io/optics-physics-simulations/pinhole-camera/) | Image of a candle formed by a pinhole camera, in geometrical optics. The hole diameter d (0.02–50 mm) and screen distance v (250–2000 mm) can be changed, for an object at u = 1000 mm. Each point of the ideal inverted image is spread uniformly over a disc of diameter b = d(1 + v/u). |
+| Pinhole camera | [pinhole-camera](https://john-m-dudley.github.io/optics-physics-simulations/pinhole-camera/) | Image of a candle formed by a pinhole camera, in geometrical optics. The hole diameter d (0.02–70 mm) and screen distance v (250–2000 mm) can be changed, for an object at u = 1000 mm. Each point of the ideal inverted image is spread uniformly over a disc of diameter b = d(1 + v/u). |
 | Additive colour mixing | [colour-mixing](https://john-m-dudley.github.io/optics-physics-simulations/colour-mixing/) | Red, green and blue lamps of adjustable power project overlapping discs. The CIE 1931 chromaticity diagram shows the chromaticity of each overlap region, with the equations used to compute it. |
 
 ## Reflecting on Optics (PDF)
