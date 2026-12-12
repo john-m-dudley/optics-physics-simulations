@@ -113,11 +113,11 @@ let overlap=d*(1+V/U)>52*V/U; $('status').textContent=overlap?'The blur spots ov
 function drawPerspective(d){
   const g=$('perspectiveGeometry');g.replaceChildren();
   const elevation=Math.PI*10/180, ce=Math.cos(elevation), se=Math.sin(elevation), c=Math.sqrt(3)/2;
-  const P=(x,y,z)=>{let X=(x+U)*.1/c,Y=0.85*y,Z=0.85*z;return [42+c*X+.5*Y,94+se*(.5*X-c*Y)-ce*Z];};
+  const P=(x,y,z)=>{let X=(x+U)*.1/c,Y=0.62*y,Z=0.62*z;return [42+c*X+.5*Y,94+se*(.5*X-c*Y)-ce*Z];};
   const pt=a=>a.map(v=>v.toFixed(5)).join(',');
   const path=(a,close=false)=>'M'+a.map(pt).join('L')+(close?'Z':'');
   const ring=(x,r)=>Array.from({length:96},(_,i)=>{let t=2*Math.PI*i/96;return P(x,r*Math.cos(t),r*Math.sin(t));});
-  const plane=x=>[P(x,-80,-80),P(x,80,-80),P(x,80,80),P(x,-80,80)];
+  const plane=x=>[P(x,-115,-115),P(x,115,-115),P(x,115,115),P(x,-115,115)];   // half-size 115 mm: larger than the 105 mm spot radius at d = 70 mm, v = 2000 mm
   $('screenLabel3d').setAttribute('x',Math.max(P(V,0,0)[0],240));
   const source=P(-U,0,0), r=d/2, M=1+V/U;
   const col='#176d80';
