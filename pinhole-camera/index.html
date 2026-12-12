@@ -98,7 +98,7 @@ function setDiameter(d){slider.value=Math.round(1000*Math.log(d/MIN)/Math.log(MA
 function fmt(x){return x>=10?x.toFixed(1):x>=1?x.toFixed(2):x>=.1?x.toFixed(3):x.toPrecision(2);}
 function fmtLight(x){return x>=.01?Number(x.toPrecision(3)).toString():x.toExponential(2);}
 const ns='http://www.w3.org/2000/svg';function svg(tag,attrs,parent){let e=document.createElementNS(ns,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
-function drawDiagram(d){const r=$('rayGroup'),w=$('wallGroup'),p=$('pointGroup'),s=$('spotGroup');for(let g of [r,w,p,s])g.replaceChildren();let cy=187,scale=0.75,hs=0.22,xo=100,xa=xo+U*hs,xs=xa+V*hs;  // vertical and horizontal scales (px/mm)
+function drawDiagram(d){const r=$('rayGroup'),w=$('wallGroup'),p=$('pointGroup'),s=$('spotGroup');for(let g of [r,w,p,s])g.replaceChildren();let cy=187,scale=0.58,hs=0.22,xo=100,xa=xo+U*hs,xs=xa+V*hs;  // vertical and horizontal scales (px/mm); vertical chosen so a 70 mm hole fits at v = 2000 mm
 $('camBox').setAttribute('width',xs-xa);$('camEdge').setAttribute('d',`M${xa} 46H${xs}V329H${xa}`);$('screenLine').setAttribute('d',`M${xs} 48V328`);$('screenLabel').setAttribute('x',Math.max(xs-10,392));
 $('distArrow').setAttribute('d',`M${xo} 352H${xa}M${xa} 352H${xs}`);$('vText').setAttribute('x',Math.max((xa+xs)/2,408));$('vText').textContent=`Screen distance v = ${V} mm`;
 let half=d/2*scale;let pts=[{y:52,col:'#ca4b48'},{y:0,col:'#168277'},{y:-52,col:'#4165c7'}];for(let [i,pt] of pts.entries()){let yo=cy-pt.y*scale,yi=cy+pt.y*V/U*scale,bh=d*(1+V/U)*scale/2;
