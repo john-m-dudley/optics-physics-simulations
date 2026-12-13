@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>König's manometric flame: what a fixed observer sees</title>
+<meta name="claude:search" content="Interactive physics simulation of König's manometric flame viewed in a four-sided rotating mirror. A top view shows the optical path and virtual image; a perspective panel shows what a fixed observer perceives with persistence of vision. Sliders set mirror rotation, flame frequency and playback speed. Also known as a mechanical oscilloscope or rotating-mirror sound visualisation.">
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08111f; --panel:#101d2c; --panel2:#0b1725; --line:#24364b;
+  --ink:#edf4fb; --muted:#a8bacd; --cyan:#7fe4f2; --amber:#ffc05b; --green:#a4e4bc; --orange:#ff9a5c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 0%,#14253a 0,#08111f 55%);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px 18px 32px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(1.4rem,2.6vw,2.05rem);line-height:1.15;margin:.35rem 0 .35rem}
+header p{max-width:760px;color:var(--muted);margin:0;font-size:.92rem}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #347181;background:#123342;color:#eaffff;border-radius:10px;padding:8px 12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+button:hover{background:#19485b}
+button.primary{background:#80e1ed;color:#071321;border-color:#80e1ed}
+button.primary:hover{background:#a6eef6}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7fe4f2;outline-offset:2px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:linear-gradient(180deg,var(--panel),#0d1927);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 35px #0003}
+.controls h2{margin:16px 0 4px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.controls h2:first-child{margin-top:0}
+.group{margin:10px 0}
+.group label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:650;font-size:.9rem}
+output{color:var(--cyan);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;margin:.45rem 0 .1rem;accent-color:var(--cyan)}
+select{width:100%;margin-top:6px;padding:8px;border-radius:8px;background:#102b3c;color:#8ce7f3;font:inherit;border:1px solid #347181}
+fieldset{padding:0;border:0;margin:4px 0}
+fieldset label{display:flex;align-items:center;gap:10px;padding:4px 0;font-weight:550;font-size:.9rem}
+input[type=radio],input[type=checkbox]{accent-color:var(--cyan);width:17px;height:17px}
+.small{color:var(--muted);font-size:.8rem;margin:.3rem 0}
+.glabel{font-weight:650;font-size:.9rem}
+.group fieldset label{justify-content:flex-start}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums;padding:0 2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.checkrow{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:.88rem;margin:12px 0 4px}
+.view{display:grid;gap:14px}
+.card{background:linear-gradient(180deg,var(--panel),#0a1522);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px 10px}
+.cardhead h2{margin:0;font-size:1rem}
+.badge{color:var(--green);font-size:.76rem;border:1px solid #315846;background:#102b22;border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:auto;background:#06101a}
+.canvasnote{padding:9px 16px 13px;color:var(--muted);font-size:.84rem}
+.leftcol{display:grid;gap:14px;align-content:start}
+.sync-note{color:#c9d8e6;font-size:.9rem;margin:0}
+i{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;gap:10px}
+  .view{order:0;gap:10px}
+  .leftcol{order:1}
+  main{padding:10px 6px}
+  header p{display:none}
+  .cardhead{padding:9px 12px}
+  .canvasnote{padding:7px 12px 10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="eyebrow">König's manometric flame</div>
+    <h1>What a fixed observer sees in the four-sided rotating mirror</h1>
+    <p>Each face sweeps the virtual image of the flame across a window of fixed position in the observer's field of view.</p>
+  </div>
+  <div class="buttons">
+    <button id="play" class="primary">Pause</button>
+    <button id="reset">Reset</button>
+  </div>
+</header>
+
+<div class="layout">
+<div class="leftcol">
+<aside class="panel controls" aria-label="Simulation controls">
+  <h2>Mirror</h2>
+  <div class="group">
+    <label for="rot">Rotation frequency <output id="rotOut"></output></label>
+    <input id="rot" type="range" min="0" max="2" step="1" value="0">
+    <div class="ticks"><span>1 Hz</span><span>1.5 Hz</span><span>2 Hz</span></div>
+  </div>
+
+  <h2>Source</h2>
+  <fieldset>
+    <label><input type="radio" name="source" value="flame" checked> Flame: height oscillates</label>
+    <label><input type="radio" name="source" value="led"> LED: 50% duty cycle square wave</label>
+  </fieldset>
+  <div class="group">
+    <label for="freq">Frequency <output id="freqOut"></output></label>
+    <input id="freq" type="range" min="100" max="440" step="1" value="220">
+  </div>
+
+  <h2>Playback speed</h2>
+  <div class="group">
+    <label for="speed">Slowed down by <output id="speedOut"></output></label>
+    <input id="speed" type="range" min="0" max="3" step="1" value="3">
+    <div class="ticks"><span>1</span><span>5</span><span>10</span><span>20</span></div>
+    <p class="small" id="rate"></p>
+  </div>
+  <div class="group">
+    <div class="glabel">Rays in the top view</div>
+    <fieldset>
+      <label><input type="radio" name="rays" value="frame" checked> One position per frame</label>
+      <label><input type="radio" name="rays" value="swept"> Swept during each frame</label>
+    </fieldset>
+  </div>
+</aside>
+<div class="panel"><p class="sync-note">A stationary trace is observed when the rotation frequency <i>f</i><sub>rot</sub> is synchronised with the source frequency <i>F</i><sub>s</sub>, so that the reflected image from each of the 4 faces of the mirror begins at the same point in the source cycle. This requires that the source frequency <i>F</i><sub>s</sub> = 4<i>N f</i><sub>rot</sub>, with <i>N</i> an integer.</p></div>
+</div>
+
+<section class="view">
+  <article class="card">
+    <div class="cardhead"><h2>Top view · optical path</h2></div>
+    <canvas id="top" width="1440" height="840"></canvas>
+    <div class="canvasnote">The wedge shown is the observer's field of view towards the front mirror. The flashing source is seen only while its virtual image lies inside this wedge, and the orange dashes in this case trace the path of the virtual image.</div>
+  </article>
+  <article class="card">
+    <div class="cardhead"><h2>Observer's view</h2></div>
+    <canvas id="eye" width="1520" height="540"></canvas>
+    <div class="canvasnote" id="eyeNote"></div>
+  </article>
+</section>
+</div>
+
+</main>
+
+<script>
+"use strict";
+// =====================================================================
+// 0. Page elements and constants
+// =====================================================================
+const $ = id => document.getElementById(id);
+const QUARTER = Math.PI/2;              // angle between successive faces
+const FACE_NAMES = ['A', 'B', 'C', 'D'];
+
+// Fixed set-up (lengths in mm). Axes of the top view: x to the right,
+// y towards the flame and the observer, z vertical. Rotation axis = z axis.
+const SOURCE = {x: -160, y: 190};       // axis of the flame (or LED)
+const EYE    = {x:  160, y: 190};       // observer's pupil
+const EYE_Z  = 0;                       // height of the eye
+const FACE_WIDTH = 130;                 // width of each face (mm)
+const ROT_CHOICES = [1, 1.5, 2];        // positions of the rotation slider (revolutions per second)
+const SLOWDOWN = [1, 5, 10, 20];        // positions of the playback-speed slider: slowed down by 1, 5, 10, 20
+const MOD_DEPTH = 0.70;                 // modulation of the luminous height of the flame
+const LED_DUTY = 0.50;                  // fraction of each period during which the LED is on (square wave)
+const TAU_EYE = 0.050;                  // persistence of vision: time constant of the eye's memory (s)
+const FACE_HALF_HEIGHT = 70;            // faces extend from z = -70 to z = +70 mm
+const FLAME_BASE_Z = -12;               // height of the burner tip
+const FLAME_BLUE = 4;                   // height of the blue base
+const FLAME_MEAN = 18;                  // mean height of the luminous part
+const FLAME_WIDTH = 4;                  // width of the flame
+const LED_SIZE = 1.5;                   // diameter of the emitting area seen through the lens of a clear LED
+
+// Colours of the emitted light (relative units for R, G, B)
+const BLUE_BASE = {r: 0.03, g: 0.07, b: 0.26};
+const BODY_LOW  = {r: 1.00, g: 0.78, b: 0.30};   // luminous part, bottom
+const BODY_TOP  = {r: 1.00, g: 0.42, b: 0.08};   // luminous part, tip
+const LED_LIGHT = {r: 1.00, g: 0.74, b: 0.30};
+
+// Observer's view: logical canvas size and perspective scale
+const VIEW_W = 760, VIEW_H = 270;
+const VIEW_CX = VIEW_W/2;               // where the line of sight meets the canvas
+const VIEW_EYE_Y = 150;                 // canvas row at the height of the eye
+const AXIS_Y = 214;                     // canvas row of the time axis
+const FOCAL = 1600;                     // pixels per unit of tan(angle)
+const N_PIX = VIEW_W*VIEW_H;
+
+// Top view: logical canvas size, 1 px = 1 mm
+const TOP_W = 720, TOP_H = 420;
+const TOP_OX = 360, TOP_OY = 245;       // canvas position of the rotation axis
+
+// =====================================================================
+// 1. State
+// =====================================================================
+let h;                      // half-width of a face = distance from axis to face (mm)
+let lambda;                 // half-width of the interval of mirror angle in which the flame is seen (rad)
+let W = {x: 0, y: 0};       // observer's line of sight (unit vector)
+let L = {x: 0, y: 0};       // observer's right-hand direction (unit vector)
+let xEntry, xExit;          // positions (px) in the observer's view where the image enters and leaves
+let imageEntry, imageExit;  // virtual images at entry and exit (top view, mm)
+let kCentre;                // px per mm at the distance of the image (middle of the sweep)
+let fRot, OMEGA, F, modDepth, ledDuty, useLED, tau, playback;
+let Tv, Tf, stepMax, gainEye;
+let timeTicks = [];         // tick positions for the time axis of the observer's view
+let t = 0;                  // simulated time (s)
+let theta = 0;              // mirror angle (rad), counter-clockwise seen from above
+let running = true, lastNow = null;
+let lastSimDt = 0;          // simulated time covered by the last displayed frame (s)
+
+// Light accumulated in the observer's view (eye)
+function makeBuffer() { return {r: new Float32Array(N_PIX), g: new Float32Array(N_PIX), b: new Float32Array(N_PIX)}; }
+const eyeBuf = makeBuffer();
+
+// Canvases
+const topCtx = $('top').getContext('2d');   topCtx.scale(2, 2);
+const eyeCtx = $('eye').getContext('2d');   eyeCtx.scale(2, 2);
+const offCanvas = document.createElement('canvas');
+offCanvas.width = VIEW_W; offCanvas.height = VIEW_H;
+const offCtx = offCanvas.getContext('2d');
+const offImage = offCtx.createImageData(VIEW_W, VIEW_H);
+
+// Tone curve: displayed value = 255 (1 - exp(-x)), tabulated for speed
+const TONE_N = 4096, TONE_MAX = 10;
+const TONE = new Uint8ClampedArray(TONE_N);
+for (let i = 0; i < TONE_N; i++) TONE[i] = Math.round(255*(1 - Math.exp(-TONE_MAX*i/(TONE_N - 1))));
+
+// =====================================================================
+// 2. Geometry of reflection
+// =====================================================================
+// Face whose outward unit normal makes the angle psi with the x axis.
+// Returns the virtual image I of the source, the point P where the line
+// of sight E -> I crosses the plane of the face, and whether P is on the face.
+function reflection(psi) {
+  const n = {x: Math.cos(psi), y: Math.sin(psi)};      // outward unit normal
+  const e = {x: -Math.sin(psi), y: Math.cos(psi)};     // unit vector along the face
+  const M = {x: h*n.x, y: h*n.y};                      // centre of the face
+  // algebraic distances of source and eye from the plane, counted along n   (eq. 1)
+  const dS = (SOURCE.x - M.x)*n.x + (SOURCE.y - M.y)*n.y;
+  const dE = (EYE.x - M.x)*n.x + (EYE.y - M.y)*n.y;
+  // virtual image                                                         (eq. 2)
+  const I = {x: SOURCE.x - 2*dS*n.x, y: SOURCE.y - 2*dS*n.y};
+  // point of the plane on the line of sight from the eye to the image      (eq. 3)
+  const s = dS/(dS + dE);
+  const P = {x: I.x + s*(EYE.x - I.x), y: I.y + s*(EYE.y - I.y)};
+  // algebraic position of P along the face, from its centre
+  const u = (P.x - M.x)*e.x + (P.y - M.y)*e.y;
+  const seen = (dS > 0) && (dE > 0) && (Math.abs(u) <= h);   //            (eq. 4)
+  return {n: n, e: e, M: M, dS: dS, dE: dE, I: I, P: P, u: u, seen: seen};
+}
+
+// Face nearest to the symmetric position for the mirror angle 'angle'.
+// Face j has its normal at psi_j = pi/2 + angle + j*pi/2. It is in the
+// symmetric position when angle = j*pi/2; delta is the angle from there.
+function frontFace(angle) {
+  const j = Math.round(angle/QUARTER);
+  const delta = angle - j*QUARTER;                 // between -pi/4 and +pi/4
+  const name = FACE_NAMES[(((-j) % 4) + 4) % 4];   // face k is in front when angle + k*pi/2 = 0 (mod 2 pi), i.e. k = -j
+  return {j: j, delta: delta, psi: Math.PI/2 + delta, name: name};
+}
+
+// Perspective projection into the observer's view (logical px)           (eq. 6)
+function project(x, y, z) {
+  const rx = x - EYE.x, ry = y - EYE.y;
+  const depth = rx*W.x + ry*W.y;                   // distance along the line of sight
+  const lateral = rx*L.x + ry*L.y;                 // distance to the observer's right
+  return {X: VIEW_CX + FOCAL*lateral/depth, Y: VIEW_EYE_Y - FOCAL*(z - EYE_Z)/depth, scale: FOCAL/depth};
+}
+
+function setupGeometry() {
+  // line of sight: from the eye to the centre of a face in the symmetric position
+  const ax = 0 - EYE.x, ay = h - EYE.y;
+  const a = Math.hypot(ax, ay);
+  W = {x: ax/a, y: ay/a};
+  L = {x: W.y, y: -W.x};
+  // half-width lambda of the visibility interval, by bisection
+  let lo = 0, hi = QUARTER/2;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi)/2;
+    if (reflection(Math.PI/2 + mid).seen) lo = mid; else hi = mid;
+  }
+  lambda = lo;
+  // entry (delta = -lambda) and exit (delta = +lambda) of the image
+  imageEntry = reflection(Math.PI/2 - lambda).I;
+  imageExit  = reflection(Math.PI/2 + lambda).I;
+  xEntry = project(imageEntry.x, imageEntry.y, 0).X;
+  xExit  = project(imageExit.x, imageExit.y, 0).X;
+  const centre = reflection(Math.PI/2).I;
+  kCentre = project(centre.x, centre.y, 0).scale;
+}
+
+// =====================================================================
+// 3. Light emitted by the source
+// =====================================================================
+function frac(x) { return x - Math.floor(x); }
+function flameHeight(time) { return FLAME_MEAN*Math.max(0, 1 + modDepth*Math.sin(2*Math.PI*F*time)); }
+function ledOn(time) { return frac(F*time) < ledDuty; }
+
+// Add light to a buffer: a vertical column at horizontal position xc (px),
+// from height zBottom to zBottom + height (mm), at scale k (px per mm).
+// shape: 'rect' (constant width), 'flame' (narrows to its tip) or 'disc' (circle of diameter = height).
+// The column is clipped horizontally to [xMin, xMax], the face seen by the eye.
+function paintColumn(buf, xc, k, zBottom, height, halfWidthMM, shape, colLow, colTop, weight, xMin, xMax) {
+  const yBottom = VIEW_EYE_Y - k*(zBottom - EYE_Z);
+  const yTop = VIEW_EYE_Y - k*(zBottom + height - EYE_Z);
+  const row0 = Math.max(0, Math.floor(yTop));
+  const row1 = Math.min(VIEW_H - 1, Math.floor(yBottom));
+  for (let row = row0; row <= row1; row++) {
+    const coverY = Math.min(row + 1, yBottom) - Math.max(row, yTop);   // vertical coverage of this pixel row
+    if (coverY <= 0) continue;
+    let zeta = (yBottom - (row + 0.5))/(yBottom - yTop);              // 0 at the bottom, 1 at the top
+    if (zeta < 0) zeta = 0;
+    if (zeta > 1) zeta = 1;
+    let half = k*halfWidthMM;
+    if (shape === 'flame') half = half*(0.25 + 0.75*Math.sqrt(1 - zeta));        // flame tongue narrows to its tip
+    if (shape === 'disc') half = half*Math.sqrt(Math.max(0, 1 - (2*zeta - 1)**2)); // circle
+    const red = colLow.r + (colTop.r - colLow.r)*zeta;
+    const green = colLow.g + (colTop.g - colLow.g)*zeta;
+    const blue = colLow.b + (colTop.b - colLow.b)*zeta;
+    const left = Math.max(xc - half, xMin);
+    const right = Math.min(xc + half, xMax);
+    if (right <= left) continue;
+    const col0 = Math.max(0, Math.floor(left));
+    const col1 = Math.min(VIEW_W - 1, Math.floor(right));
+    for (let col = col0; col <= col1; col++) {
+      const coverX = Math.min(col + 1, right) - Math.max(col, left);  // horizontal coverage of this pixel
+      if (coverX <= 0) continue;
+      const amount = weight*coverX*coverY;
+      const idx = row*VIEW_W + col;
+      buf.r[idx] += amount*red;
+      buf.g[idx] += amount*green;
+      buf.b[idx] += amount*blue;
+    }
+  }
+}
+
+// Add to 'buf' the light received by the observer at time 'time', for the
+// mirror angle 'angle', with the weight 'weight'. Returns true if a face
+// reflects the source into the eye at that moment (whether or not the LED is on).
+function addSourceImage(buf, time, angle, weight) {
+  const ff = frontFace(angle);
+  if (Math.abs(ff.delta) > lambda) return false;
+  const r = reflection(ff.psi);
+  if (!r.seen) return false;
+  // horizontal extent of the face as seen by the observer: the window
+  const x1 = project(r.M.x + h*r.e.x, r.M.y + h*r.e.y, 0).X;
+  const x2 = project(r.M.x - h*r.e.x, r.M.y - h*r.e.y, 0).X;
+  const xMin = Math.min(x1, x2), xMax = Math.max(x1, x2);
+  // the image of the source: vertical segment above the virtual image of its axis
+  const im = project(r.I.x, r.I.y, 0);
+  if (useLED) {
+    if (ledOn(time)) {
+      paintColumn(buf, im.X, im.scale, -LED_SIZE/2, LED_SIZE, LED_SIZE/2, 'disc', LED_LIGHT, LED_LIGHT, weight, xMin, xMax);
+    }
+  } else {
+    paintColumn(buf, im.X, im.scale, FLAME_BASE_Z, FLAME_BLUE, FLAME_WIDTH/2, 'rect', BLUE_BASE, BLUE_BASE, weight, xMin, xMax);
+    const H = flameHeight(time);
+    if (H > 0) {
+      paintColumn(buf, im.X, im.scale, FLAME_BASE_Z + 0.8*FLAME_BLUE, H, FLAME_WIDTH/2, 'flame', BODY_LOW, BODY_TOP, weight, xMin, xMax);
+    }
+  }
+  return true;
+}
+
+function clearBuffer(buf) { buf.r.fill(0); buf.g.fill(0); buf.b.fill(0); }
+
+// =====================================================================
+// 4. Time evolution: the eye integrates the light                    (eq. 7)
+// =====================================================================
+function advance(simDt) {
+  if (simDt <= 0) return;
+  // memory of the eye decays by exp(-simDt/tau) over this interval
+  const decay = Math.exp(-simDt/tau);
+  for (let i = 0; i < N_PIX; i++) {
+    eyeBuf.r[i] *= decay;
+    eyeBuf.g[i] *= decay;
+    eyeBuf.b[i] *= decay;
+  }
+  // light received during the interval, in steps independent of the frame rate
+  const nSteps = Math.max(1, Math.ceil(simDt/stepMax));
+  const dt = simDt/nSteps;
+  for (let k = 0; k < nSteps; k++) {
+    const tk = t + (k + 0.5)*dt;
+    const angle = theta + OMEGA*(k + 0.5)*dt;
+    const weight = (dt/tau)*Math.exp(-(simDt - (k + 0.5)*dt)/tau);
+    addSourceImage(eyeBuf, tk, angle, weight);
+  }
+  t = t + simDt;
+  theta = theta + OMEGA*simDt;
+  if (theta > 2*Math.PI) theta = theta - 2*Math.PI;   // one full turn: the same face is in front
+}
+
+// =====================================================================
+// 6. Reading the controls
+// =====================================================================
+function readControls() {
+  fRot = ROT_CHOICES[Number($('rot').value)];
+  OMEGA = 2*Math.PI*fRot;
+  F = Number($('freq').value);
+  modDepth = MOD_DEPTH;
+  ledDuty = LED_DUTY;
+  useLED = document.querySelector('input[name=source]:checked').value === 'led';
+  tau = TAU_EYE;
+  playback = 1/SLOWDOWN[Number($('speed').value)];
+  h = FACE_WIDTH/2;
+}
+
+function setupTiming() {
+  Tv = 2*lambda/OMEGA;                         // eq. 5
+  Tf = QUARTER/OMEGA;
+  const bandPx = Math.abs(xExit - xEntry);
+  stepMax = Math.min(Tv/bandPx, 1/(40*F));     // < 1 px of motion, > 40 samples per period
+  // time during which one pixel of the band is covered by the source in one pass
+  const sizeMM = useLED ? LED_SIZE : FLAME_WIDTH;
+  const dwell = sizeMM*kCentre*Tv/bandPx;
+  gainEye = 1.2*Tf/dwell;                      // time-averaged band brightness -> 1 - exp(-1.2)
+  // ticks of the time axis (time after the image enters the face)
+  const choices = [0.5, 1, 2, 5, 10, 20, 50];  // ms
+  let spacing = choices[choices.length - 1];
+  for (const c of choices) { if (1000*Tv/c <= 8) { spacing = c; break; } }
+  timeTicks = [];
+  for (let ms = 0; ms <= 1000*Tv + 1e-9; ms += spacing) {
+    const delta = -lambda + OMEGA*ms/1000;
+    const r = reflection(Math.PI/2 + delta);
+    timeTicks.push({ms: ms, X: project(r.I.x, r.I.y, 0).X});
+  }
+}
+
+function updateText() {
+  $('rotOut').textContent = fRot + ' Hz';
+  $('freqOut').textContent = F + ' Hz';
+  $('speedOut').textContent = SLOWDOWN[Number($('speed').value)] + (playback === 1 ? ' (real time)' : '');
+  const onScreen = fRot*playback;
+  $('rate').textContent = (playback === 1 ? 'Real time: ' : 'On screen: ') +
+    onScreen.toLocaleString('en', {maximumSignificantDigits: 3}) + ' rev/s, a new face every ' +
+    (Tf/playback < 1 ? (1000*Tf/playback).toFixed(0) + ' ms' : (Tf/playback).toFixed(1) + ' s') + '.';
+  $('eyeNote').textContent = 'What the eye perceives, with persistence of vision τ = ' + Math.round(1000*tau) +
+    ' ms. ' +
+    (fRot*playback > 0.6 ? 'At this speed the faces themselves are not resolved by the eye.' : '');
+}
+
+// =====================================================================
+// 7. Drawing helpers
+// =====================================================================
+function topXY(p) { return [TOP_OX + p.x, TOP_OY - p.y]; }   // mm (y up) -> canvas (y down)
+
+function line(c, a, b, colour, width, dash) {
+  c.beginPath();
+  c.setLineDash(dash || []);
+  c.moveTo(a[0], a[1]);
+  c.lineTo(b[0], b[1]);
+  c.strokeStyle = colour;
+  c.lineWidth = width;
+  c.stroke();
+  c.setLineDash([]);
+}
+
+function dot(c, p, radius, colour) {
+  c.beginPath();
+  c.arc(p[0], p[1], radius, 0, 2*Math.PI);
+  c.fillStyle = colour;
+  c.fill();
+}
+
+function text(c, s, x, y, colour, size, align) {
+  c.font = '500 ' + (size || 14) + 'px system-ui, sans-serif';
+  c.fillStyle = colour || '#b4c9d9';
+  c.textAlign = align || 'center';
+  c.fillText(s, x, y);
+}
+
+function arrowRay(c, a, b, colour) {
+  line(c, a, b, colour, 2.2);
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const m = [a[0] + 0.55*(b[0] - a[0]), a[1] + 0.55*(b[1] - a[1])];
+  for (const s of [-0.45, 0.45]) {
+    line(c, m, [m[0] - 10*Math.cos(ang + s), m[1] - 10*Math.sin(ang + s)], colour, 2.2);
+  }
+}
+
+// =====================================================================
+// 8. Top view
+// =====================================================================
+function drawTop() {
+  const c = topCtx;
+  c.fillStyle = '#06101a';
+  c.fillRect(0, 0, TOP_W, TOP_H);
+  const ff = frontFace(theta);
+  const r = reflection(ff.psi);
+  const seen = Math.abs(ff.delta) <= lambda && r.seen;
+  const lit = useLED ? ledOn(t) : true;
+  const E = topXY(EYE), S = topXY(SOURCE), O = topXY({x: 0, y: 0});
+
+  // circle described by the edges of the faces
+  c.beginPath();
+  c.setLineDash([3, 6]);
+  c.arc(O[0], O[1], h*Math.SQRT2, 0, 2*Math.PI);
+  c.strokeStyle = '#2a4055';
+  c.lineWidth = 1;
+  c.stroke();
+  c.setLineDash([]);
+  // direction of rotation (counter-clockwise seen from above)
+  const R = h*Math.SQRT2 + 14;
+  c.beginPath();
+  c.arc(O[0], O[1], R, Math.PI*0.12, Math.PI*0.38);
+  c.strokeStyle = '#5e7b93';
+  c.lineWidth = 1.6;
+  c.stroke();
+  const tip = [O[0] + R*Math.cos(Math.PI*0.12), O[1] + R*Math.sin(Math.PI*0.12)];
+  const tang = Math.PI*0.12 - Math.PI/2;
+  for (const s of [-0.5, 0.5]) line(c, tip, [tip[0] - 8*Math.cos(tang + s), tip[1] - 8*Math.sin(tang + s)], '#5e7b93', 1.6);
+  const labX = O[0] + R*Math.cos(Math.PI*0.25) + 32, labY = O[1] + R*Math.sin(Math.PI*0.25) - 6;
+  text(c, 'Rotating mirror', labX, labY, '#a8bacd', 18, 'left');
+  text(c, 'reflects the flame', labX, labY + 21, '#a8bacd', 18, 'left');
+  text(c, 'into the eye', labX, labY + 42, '#a8bacd', 18, 'left');
+
+  // field of view through the face in front (wedge from the eye through its two edges)
+  const edge1 = {x: r.M.x + h*r.e.x, y: r.M.y + h*r.e.y};
+  const edge2 = {x: r.M.x - h*r.e.x, y: r.M.y - h*r.e.y};
+  if (r.dE > 0) {
+    const farPts = [];
+    for (const q of [edge1, edge2]) {
+      const dx = q.x - EYE.x, dy = q.y - EYE.y, len = Math.hypot(dx, dy);
+      farPts.push(topXY({x: EYE.x + 520*dx/len, y: EYE.y + 520*dy/len}));
+    }
+    c.beginPath();
+    c.moveTo(E[0], E[1]);
+    c.lineTo(farPts[0][0], farPts[0][1]);
+    c.lineTo(farPts[1][0], farPts[1][1]);
+    c.closePath();
+    c.fillStyle = seen ? 'rgba(127,228,242,0.09)' : 'rgba(127,228,242,0.05)';
+    c.fill();
+    line(c, E, farPts[0], 'rgba(127,228,242,0.22)', 1);
+    line(c, E, farPts[1], 'rgba(127,228,242,0.22)', 1);
+  }
+
+  // path of the virtual image since it entered the wedge, drawn only while the source is bright
+  // (flame taller than its mean height, or LED on): one dash per period of the source
+  if (seen) {
+    const tEntry = t - (ff.delta + lambda)/OMEGA;                 // time at which the image entered
+    const nPts = Math.max(300, Math.ceil(40*F*(t - tEntry)));     // at least 40 points per period
+    // the two edges of the wedge (field of view through the face), seen from the eye
+    const d1 = {x: edge1.x - EYE.x, y: edge1.y - EYE.y};
+    const d2 = {x: edge2.x - EYE.x, y: edge2.y - EYE.y};
+    const c12 = d1.x*d2.y - d1.y*d2.x;
+    c.beginPath();
+    let drawing = false;
+    for (let i = 0; i <= nPts; i++) {
+      const ti = tEntry + (t - tEntry)*i/nPts;
+      const q = reflection(Math.PI/2 + ff.delta - OMEGA*(t - ti)).I;   // image at time ti
+      const bright = useLED ? ledOn(ti) : (Math.sin(2*Math.PI*F*ti) > 0);
+      // inside the wedge: d lies on the side of d1 where d2 is, and on the side of d2 where d1 is
+      const d = {x: q.x - EYE.x, y: q.y - EYE.y};
+      const inside = ((d1.x*d.y - d1.y*d.x)*c12 >= 0) && ((d.x*d2.y - d.y*d2.x)*c12 >= 0);
+      const p = topXY(q);
+      if (bright && inside) {
+        if (drawing) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]);
+        drawing = true;
+      } else {
+        drawing = false;
+      }
+    }
+    c.strokeStyle = '#f2ae72';
+    c.lineWidth = 2.8;
+    c.lineCap = 'round';
+    c.stroke();
+    c.lineCap = 'butt';
+  }
+
+  // the four faces
+  for (let j = 0; j < 4; j++) {
+    const psi = Math.PI/2 + theta + j*QUARTER;
+    const n = {x: Math.cos(psi), y: Math.sin(psi)}, e = {x: -Math.sin(psi), y: Math.cos(psi)};
+    const M = {x: h*n.x, y: h*n.y};
+    const isFront = (FACE_NAMES[j] === ff.name);
+    const colour = (isFront && seen) ? '#74dcee' : '#698499';
+    line(c, topXY({x: M.x - h*e.x, y: M.y - h*e.y}), topXY({x: M.x + h*e.x, y: M.y + h*e.y}), colour, 5);
+  }
+  dot(c, O, 4, '#eff7ff');
+
+  // rays, when a face reflects the flame into the eye
+  const rayColour = lit ? '#ffd483' : '#6f6449';
+  // 'swept': rays at many instants of the interval covered by the last frame, one every 0.2 degree of mirror rotation
+  const swept = document.querySelector('input[name=rays]:checked').value === 'swept';
+  let nSweep = 1;
+  if (swept) nSweep = Math.min(200, Math.ceil(OMEGA*lastSimDt/(0.2*Math.PI/180)));
+  if (nSweep > 1) {
+    for (let k = 0; k < nSweep; k++) {
+      const tk = t - lastSimDt*(nSweep - 1 - k)/(nSweep - 1);        // from t - lastSimDt to t
+      const fk = frontFace(theta - OMEGA*(t - tk));
+      if (Math.abs(fk.delta) > lambda) continue;
+      const rk = reflection(fk.psi);
+      if (!rk.seen) continue;
+      const litk = useLED ? ledOn(tk) : true;
+      const colour = litk ? 'rgba(255,212,131,0.55)' : 'rgba(111,100,73,0.55)';
+      line(c, S, topXY(rk.P), colour, 2.4);
+      line(c, topXY(rk.P), E, colour, 2.4);
+    }
+  } else if (seen) {
+    line(c, topXY(r.P), topXY(r.I), 'rgba(255,212,131,0.75)', 0.9, [7, 6]);
+    arrowRay(c, S, topXY(r.P), rayColour);
+    arrowRay(c, topXY(r.P), E, rayColour);
+    dot(c, topXY(r.P), 3.5, '#eff7ff');
+  }
+
+  // source
+  if (useLED) {
+    c.shadowBlur = lit ? 18 : 0;
+    c.shadowColor = '#ffc05b';
+    dot(c, S, 6.5, lit ? '#ffc864' : '#4d4430');
+    c.shadowBlur = 0;
+    text(c, 'LED', S[0], S[1] - 20, '#eff7ff', 19);
+  } else {
+    const H = flameHeight(t);
+    const radius = 4 + 0.22*H;
+    const g = c.createRadialGradient(S[0], S[1], 0, S[0], S[1], radius*2.2);
+    g.addColorStop(0, 'rgba(255,240,190,1)');
+    g.addColorStop(0.35, 'rgba(255,170,70,0.85)');
+    g.addColorStop(1, 'rgba(255,120,40,0)');
+    dot(c, S, radius*2.2, g);
+    dot(c, S, 3, '#6fa0ff');
+    text(c, 'Flame', S[0], S[1] - 22, '#eff7ff', 19);
+  }
+
+  // observer
+  dot(c, E, 4.5, '#eff7ff');
+  text(c, 'Observer', E[0], E[1] - 22, '#eff7ff', 19);
+
+  // status
+}
+
+// =====================================================================
+// 9. Observer's view
+// =====================================================================
+function bufferToImage(buf, gain) {
+  const d = offImage.data;
+  const scale = gain*(TONE_N - 1)/TONE_MAX;
+  for (let i = 0; i < N_PIX; i++) {
+    let kr = Math.floor(scale*buf.r[i]); if (kr >= TONE_N) kr = TONE_N - 1;
+    let kg = Math.floor(scale*buf.g[i]); if (kg >= TONE_N) kg = TONE_N - 1;
+    let kb = Math.floor(scale*buf.b[i]); if (kb >= TONE_N) kb = TONE_N - 1;
+    d[4*i] = TONE[kr];
+    d[4*i + 1] = TONE[kg];
+    d[4*i + 2] = TONE[kb];
+    d[4*i + 3] = 255;
+  }
+  offCtx.putImageData(offImage, 0, 0);
+}
+
+function drawLight(c, buf, gain) {
+  bufferToImage(buf, gain);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.imageSmoothingEnabled = true;
+  c.drawImage(offCanvas, 0, 0, VIEW_W, VIEW_H);
+  c.restore();
+}
+
+function drawTimeAxis(c) {
+  // time since the image entered the face
+  const yAxis = AXIS_Y;
+  line(c, [xEntry, yAxis], [xExit, yAxis], '#3d5a70', 1.2);
+  for (const tick of timeTicks) {
+    line(c, [tick.X, yAxis - 4], [tick.X, yAxis + 4], '#7a97ad', 1.2);
+    text(c, (tick.ms % 1 === 0 ? tick.ms.toFixed(0) : tick.ms.toFixed(1)), tick.X, yAxis + 23, '#a8bacd', 18);
+  }
+  text(c, 'Time (ms)', (xEntry + xExit)/2, yAxis + 49, '#a8bacd', 18);
+}
+
+function drawObserver() {
+  const c = eyeCtx;
+  c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#050c15';
+  c.fillRect(0, 0, VIEW_W, VIEW_H);
+  const ff = frontFace(theta);
+  const rFront = reflection(ff.psi);
+  const seen = Math.abs(ff.delta) <= lambda && rFront.seen;
+  const blurred = fRot*playback > 0.6;
+
+  if (blurred) {
+    // the rotating mirror is seen as a blurred column: tangents from the eye to the circle of radius h*sqrt(2)
+    const rho = Math.hypot(EYE.x, EYE.y);
+    const beta = Math.asin(h*Math.SQRT2/rho);
+    const d0 = {x: -EYE.x/rho, y: -EYE.y/rho};
+    const xs = [];
+    for (const s of [-1, 1]) {
+      const d = {x: d0.x*Math.cos(s*beta) - d0.y*Math.sin(s*beta), y: d0.x*Math.sin(s*beta) + d0.y*Math.cos(s*beta)};
+      xs.push(VIEW_CX + FOCAL*(d.x*L.x + d.y*L.y)/(d.x*W.x + d.y*W.y));
+    }
+    const g = c.createLinearGradient(Math.min(xs[0], xs[1]), 0, Math.max(xs[0], xs[1]), 0);
+    g.addColorStop(0, 'rgba(90,120,150,0.05)');
+    g.addColorStop(0.5, 'rgba(90,120,150,0.13)');
+    g.addColorStop(1, 'rgba(90,120,150,0.05)');
+    c.fillStyle = g;
+    c.fillRect(Math.min(xs[0], xs[1]), 0, Math.abs(xs[1] - xs[0]), VIEW_H);
+  }
+
+  drawLight(c, eyeBuf, gainEye);
+  drawTimeAxis(c);
+
+  // current position of the image (only meaningful when the motion can be followed)
+  if (!blurred && seen) {
+    const p = project(rFront.I.x, rFront.I.y, 0);
+    const y = AXIS_Y;
+    c.beginPath();
+    c.moveTo(p.X, y - 3); c.lineTo(p.X - 6, y - 13); c.lineTo(p.X + 6, y - 13); c.closePath();
+    c.fillStyle = '#74dcee';
+    c.fill();
+  }
+  if (blurred) {
+    text(c, 'mirror faces', 10, 24, '#6f8aa1', 15, 'left');
+    text(c, 'not resolved', 10, 42, '#6f8aa1', 15, 'left');
+  }
+}
+
+// =====================================================================
+// 10. Main loop and controls
+// =====================================================================
+function frame(now) {
+  if (lastNow === null) lastNow = now;
+  let realDt = (now - lastNow)/1000;
+  lastNow = now;
+  if (realDt > 0.1) realDt = 0.1;           // after the page was hidden, for example
+  lastSimDt = running ? realDt*playback : 0;
+  advance(lastSimDt);
+  drawTop();
+  drawObserver();
+  requestAnimationFrame(frame);
+}
+
+// rebuild everything that depends on the parameters
+function refresh(clear) {
+  readControls();
+  setupGeometry();
+  setupTiming();
+  updateText();
+  if (clear) clearBuffer(eyeBuf);
+}
+
+function startPosition() {
+  t = 0;
+  theta = -lambda - OMEGA*0.004;            // face A brings the image into view at t = 4 ms
+}
+
+for (const id of ['rot', 'freq']) $(id).addEventListener('input', () => refresh(true));
+for (const el of document.querySelectorAll('input[name=source]')) el.addEventListener('change', () => refresh(true));
+$('speed').addEventListener('input', () => { lastNow = null; refresh(false); });
+
+$('play').addEventListener('click', () => {
+  running = !running;
+  lastNow = null;
+  $('play').textContent = running ? 'Pause' : 'Play';
+});
+
+$('reset').addEventListener('click', () => {
+  for (const el of document.querySelectorAll('input')) {
+    if (el.type === 'range') el.value = el.defaultValue;
+    else el.checked = el.defaultChecked;
+  }
+  refresh(true);
+  startPosition();
+  running = true;
+  lastNow = null;
+  $('play').textContent = 'Pause';
+});
+
+refresh(true);
+startPosition();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
