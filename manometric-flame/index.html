@@ -637,6 +637,10 @@ function drawTop() {
   dot(c, E, 4.5, '#eff7ff');
   text(c, 'Observer', E[0], E[1] - 22, '#eff7ff', 19);
 
+  // playback speed: real time, or the fraction of real speed
+  const slow = SLOWDOWN[Number($('speed').value)];
+  text(c, slow === 1 ? 'Real time' : '1/' + slow + ' speed', 14, 30, '#a8bacd', 18, 'left');
+
   // status
 }
 
