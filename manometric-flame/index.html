@@ -554,14 +554,38 @@ function drawTop() {
     c.lineCap = 'butt';
   }
 
-  // the four faces
+  // the four faces, drawn as mirrors: reflecting surface in front, hatched backing of thickness MIRROR_T behind it
+  const MIRROR_T = 9;                        // drawn thickness of the backing (mm)
   for (let j = 0; j < 4; j++) {
     const psi = Math.PI/2 + theta + j*QUARTER;
     const n = {x: Math.cos(psi), y: Math.sin(psi)}, e = {x: -Math.sin(psi), y: Math.cos(psi)};
     const M = {x: h*n.x, y: h*n.y};
     const isFront = (FACE_NAMES[j] === ff.name);
-    const colour = (isFront && seen) ? '#74dcee' : '#698499';
-    line(c, topXY({x: M.x - h*e.x, y: M.y - h*e.y}), topXY({x: M.x + h*e.x, y: M.y + h*e.y}), colour, 5);
+    const active = isFront && seen;
+    // corners of the backing: front surface from A to B, back surface from B' to A'
+    const A = {x: M.x - h*e.x, y: M.y - h*e.y}, B = {x: M.x + h*e.x, y: M.y + h*e.y};
+    const Ab = {x: A.x - MIRROR_T*n.x, y: A.y - MIRROR_T*n.y}, Bb = {x: B.x - MIRROR_T*n.x, y: B.y - MIRROR_T*n.y};
+    const pA = topXY(A), pB = topXY(B), pBb = topXY(Bb), pAb = topXY(Ab);
+    c.save();
+    c.beginPath();
+    c.moveTo(pA[0], pA[1]); c.lineTo(pB[0], pB[1]); c.lineTo(pBb[0], pBb[1]); c.lineTo(pAb[0], pAb[1]); c.closePath();
+    c.fillStyle = '#1b2a3a';
+    c.fill();
+    c.clip();
+    // hatching at 45 degrees across the backing
+    for (let sAlong = -h - 2*MIRROR_T; sAlong <= h + MIRROR_T; sAlong += 5) {
+      const p1 = {x: M.x + sAlong*e.x, y: M.y + sAlong*e.y};
+      const p2 = {x: p1.x + 1.6*MIRROR_T*e.x - 1.6*MIRROR_T*n.x, y: p1.y + 1.6*MIRROR_T*e.y - 1.6*MIRROR_T*n.y};
+      line(c, topXY(p1), topXY(p2), '#5f7a90', 1.2);
+    }
+    c.restore();
+    // outline of the backing and the reflecting surface
+    c.beginPath();
+    c.moveTo(pB[0], pB[1]); c.lineTo(pBb[0], pBb[1]); c.lineTo(pAb[0], pAb[1]); c.lineTo(pA[0], pA[1]);
+    c.strokeStyle = '#4d6478';
+    c.lineWidth = 1;
+    c.stroke();
+    line(c, pA, pB, active ? '#74dcee' : '#a9c0d2', 3);
   }
   dot(c, O, 4, '#eff7ff');
 
