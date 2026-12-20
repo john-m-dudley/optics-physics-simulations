@@ -17,6 +17,7 @@ Interactive optics simulations by John M. Dudley, developed with the help of Cla
 |---|---|---|
 | Interference colours in daily life | [reflecting-on-optics-colours-of-nature.pdf](https://john-m-dudley.github.io/optics-physics-simulations/slides/reflecting-on-optics-colours-of-nature.pdf) | Thin-film interference, from the reflectance spectrum to perceived colour, and structural colours in pigeon feathers and Morpho butterflies. Accompanies the thin-film simulator. |
 | The Chinese magic mirror | [reflecting-on-optics-chinese-magic-mirror.pdf](https://john-m-dudley.github.io/optics-physics-simulations/slides/reflecting-on-optics-chinese-magic-mirror.pdf) | Photographs of the image from a Chinese magic mirror under LED, 532 nm laser and supercontinuum illumination, and Berry's Laplacian image. |
+| Using light to see sound | [reflecting-on-optics-manometric-flame.pdf](https://john-m-dudley.github.io/optics-physics-simulations/slides/reflecting-on-optics-manometric-flame.pdf) | König's manometric flame and acoustic spectrum analyser in the Université Marie et Louis Pasteur collection: the manometric capsule, the rotating mirror as a time base, König's flame images of vowels, and a test of the original mirror with Arduino-driven LEDs. Accompanies the manometric flame simulation. |
 
 ## Repository layout
 
