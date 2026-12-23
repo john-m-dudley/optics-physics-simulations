@@ -18,7 +18,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 18px 32px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .eyebrow{color:var(--cyan);font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 h1{font-size:clamp(1.4rem,2.6vw,2.05rem);line-height:1.15;margin:.35rem 0 .35rem}
-header p{max-width:760px;color:var(--muted);margin:0;font-size:.92rem}
+header p{max-width:980px;color:var(--muted);margin:0;font-size:1.05rem}
 .buttons{display:flex;gap:8px;flex-wrap:wrap}
 button{border:1px solid #347181;background:#123342;color:#eaffff;border-radius:10px;padding:8px 12px;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
 button:hover{background:#19485b}
@@ -49,9 +49,10 @@ input[type=radio],input[type=checkbox]{accent-color:var(--cyan);width:17px;heigh
 .cardhead h2{margin:0;font-size:1rem}
 .badge{color:var(--green);font-size:.76rem;border:1px solid #315846;background:#102b22;border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
 canvas{display:block;width:100%;height:auto;background:#06101a}
-.canvasnote{padding:9px 16px 13px;color:var(--muted);font-size:.84rem}
+.canvasnote{padding:9px 16px 13px;color:var(--muted);font-size:.95rem}
 .leftcol{display:grid;gap:14px;align-content:start}
-.sync-note{color:#c9d8e6;font-size:.9rem;margin:0}
+.sync-note{color:#c9d8e6;font-size:1rem;margin:0}
+.sync-title{color:#ffffff;font-size:1rem;font-weight:700;margin:0 0 .45rem}
 i{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
 @media(max-width:860px){
   .layout{grid-template-columns:1fr;gap:10px}
@@ -113,14 +114,14 @@ i{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif}
     </fieldset>
   </div>
 </aside>
-<div class="panel"><p class="sync-note">A stationary trace is observed when the rotation frequency <i>f</i><sub>rot</sub> is synchronised with the source frequency <i>F</i><sub>s</sub>, so that the reflected image from each of the 4 faces of the mirror begins at the same point in the source cycle. This requires that the source frequency <i>F</i><sub>s</sub> = 4<i>N f</i><sub>rot</sub>, with <i>N</i> an integer.</p></div>
+<div class="panel"><h2 class="sync-title">Synchronisation</h2><p class="sync-note">In general, the trace will move in the field of view of the observer. A stationary trace can be observed when the rotation frequency <i>f</i><sub>rot</sub> is synchronised with the source frequency <i>F</i><sub>s</sub>, so that the reflected image from each of the 4 faces of the mirror begins at the same point in the source cycle. This requires that the source frequency <i>F</i><sub>s</sub> = 4<i>N f</i><sub>rot</sub>, with <i>N</i> an integer.</p></div>
 </div>
 
 <section class="view">
   <article class="card">
     <div class="cardhead"><h2>Top view · optical path</h2></div>
     <canvas id="top" width="1440" height="840"></canvas>
-    <div class="canvasnote">The wedge shown is the observer's field of view towards the front mirror. The flashing source is seen only while its virtual image lies inside this wedge, and the orange dashes in this case trace the path of the virtual image.</div>
+    <div class="canvasnote">The ray drawn is the only path from the fixed source to the fixed observer via reflection at the rotating mirror. When the option “Swept during each frame” is selected, the rays for the successive instants within one frame are drawn together. The wedge shown is the observer's field of view towards the front mirror. The flashing source is seen only while its virtual image lies inside this wedge, and the orange dashes in this case trace the path of the virtual image.</div>
   </article>
   <article class="card">
     <div class="cardhead"><h2>Observer's view</h2></div>
@@ -496,10 +497,10 @@ function drawTop() {
   const tip = [O[0] + R*Math.cos(Math.PI*0.12), O[1] + R*Math.sin(Math.PI*0.12)];
   const tang = Math.PI*0.12 - Math.PI/2;
   for (const s of [-0.5, 0.5]) line(c, tip, [tip[0] - 8*Math.cos(tang + s), tip[1] - 8*Math.sin(tang + s)], '#5e7b93', 1.6);
-  const labX = O[0] + R*Math.cos(Math.PI*0.25) + 32, labY = O[1] + R*Math.sin(Math.PI*0.25) - 6;
-  text(c, 'Rotating mirror', labX, labY, '#a8bacd', 18, 'left');
-  text(c, 'reflects the flame', labX, labY + 21, '#a8bacd', 18, 'left');
-  text(c, 'into the eye', labX, labY + 42, '#a8bacd', 18, 'left');
+  const labX = O[0] + R*Math.cos(Math.PI*0.25) + 36, labY = O[1] + R*Math.sin(Math.PI*0.25) - 6;
+  text(c, 'Rotating mirror and', labX, labY, '#a8bacd', 21, 'left');
+  text(c, 'ray reflected between', labX, labY + 24, '#a8bacd', 21, 'left');
+  text(c, 'flame and observer', labX, labY + 48, '#a8bacd', 21, 'left');
 
   // field of view through the face in front (wedge from the eye through its two edges)
   const edge1 = {x: r.M.x + h*r.e.x, y: r.M.y + h*r.e.y};
@@ -620,7 +621,7 @@ function drawTop() {
     c.shadowColor = '#ffc05b';
     dot(c, S, 6.5, lit ? '#ffc864' : '#4d4430');
     c.shadowBlur = 0;
-    text(c, 'LED', S[0], S[1] - 20, '#eff7ff', 19);
+    text(c, 'LED', S[0], S[1] - 22, '#eff7ff', 23);
   } else {
     const H = flameHeight(t);
     const radius = 4 + 0.22*H;
@@ -630,16 +631,16 @@ function drawTop() {
     g.addColorStop(1, 'rgba(255,120,40,0)');
     dot(c, S, radius*2.2, g);
     dot(c, S, 3, '#6fa0ff');
-    text(c, 'Flame', S[0], S[1] - 22, '#eff7ff', 19);
+    text(c, 'Flame', S[0], S[1] - 24, '#eff7ff', 23);
   }
 
   // observer
   dot(c, E, 4.5, '#eff7ff');
-  text(c, 'Observer', E[0], E[1] - 22, '#eff7ff', 19);
+  text(c, 'Observer', E[0], E[1] - 24, '#eff7ff', 23);
 
   // playback speed: real time, or the fraction of real speed
   const slow = SLOWDOWN[Number($('speed').value)];
-  text(c, slow === 1 ? 'Real time' : '1/' + slow + ' speed', 14, 30, '#a8bacd', 18, 'left');
+  text(c, slow === 1 ? 'Real time' : '1/' + slow + ' speed', 14, 32, '#a8bacd', 22, 'left');
 
   // status
 }
@@ -677,9 +678,9 @@ function drawTimeAxis(c) {
   line(c, [xEntry, yAxis], [xExit, yAxis], '#3d5a70', 1.2);
   for (const tick of timeTicks) {
     line(c, [tick.X, yAxis - 4], [tick.X, yAxis + 4], '#7a97ad', 1.2);
-    text(c, (tick.ms % 1 === 0 ? tick.ms.toFixed(0) : tick.ms.toFixed(1)), tick.X, yAxis + 23, '#a8bacd', 18);
+    text(c, (tick.ms % 1 === 0 ? tick.ms.toFixed(0) : tick.ms.toFixed(1)), tick.X, yAxis + 24, '#a8bacd', 21);
   }
-  text(c, 'Time (ms)', (xEntry + xExit)/2, yAxis + 49, '#a8bacd', 18);
+  text(c, 'Time (ms)', (xEntry + xExit)/2, yAxis + 48, '#a8bacd', 21);
 }
 
 function drawObserver() {
@@ -723,8 +724,8 @@ function drawObserver() {
     c.fill();
   }
   if (blurred) {
-    text(c, 'mirror faces', 10, 24, '#6f8aa1', 15, 'left');
-    text(c, 'not resolved', 10, 42, '#6f8aa1', 15, 'left');
+    text(c, 'Mirror faces', 10, 26, '#6f8aa1', 18, 'left');
+    text(c, 'not resolved', 10, 47, '#6f8aa1', 18, 'left');
   }
 }
 
